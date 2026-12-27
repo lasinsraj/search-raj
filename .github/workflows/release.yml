@@ -12,5 +12,8 @@ jobs:
         run: test "v$(jq -r .version plugins/search-everywhere/.claude-plugin/plugin.json)" = "$GITHUB_REF_NAME"
       - run: python3 -m unittest discover tests
       - run: cd plugins && zip -r ../search-everywhere.zip search-everywhere -x '*__pycache__*'
-      - run: gh release create "$GITHUB_REF_NAME" search-everywhere.zip --title "$GITHUB_REF_NAME" --generate-notes
+      - name: Publish the zip, on a new release or one made on the website
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" search-everywhere.zip --clobber
         env: { GH_TOKEN: "${{ github.token }}" }
