@@ -9,7 +9,7 @@
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
 </p>
 
-29 skills cover five areas that overlap but ask different questions:
+30 skills cover five areas that overlap but ask different questions:
 
 | Area | The question |
 |---|---|
@@ -49,6 +49,14 @@ Ask in your own words, in English, Sinhala, Tamil or Singlish.
 
 Not sure where to begin? Ask for an SEO plan and `seo-start` picks the right skills in the right order.
 
+## Example
+
+The checker run on a small made-up tour site with planted mistakes. [Read the full sample report](examples/sample-audit.md).
+
+![Top of a sample site check, listing problems by severity with the page address for each](examples/sample-audit.png)
+
+The script finds patterns. Claude then opens the pages, removes false alarms and writes the fix list.
+
 ## Skills
 
 ### Start
@@ -70,6 +78,7 @@ Not sure where to begin? Ask for an SEO plan and `seo-start` picks the right ski
 | [`seo-schema`](plugins/search-everywhere/skills/seo-schema/SKILL.md) | Write or fix structured data (schema, JSON-LD) that Google supports for a page. |
 | [`seo-links`](plugins/search-everywhere/skills/seo-links/SKILL.md) | Earn links from other sites and strengthen links inside the site. |
 | [`seo-local`](plugins/search-everywhere/skills/seo-local/SKILL.md) | Get a local business into Google Maps and nearby searches. |
+| [`seo-travel`](plugins/search-everywhere/skills/seo-travel/SKILL.md) | Get tours, safaris, activities, hotels and homestays found by travellers in Google, AI assistants and booking sites. |
 | [`seo-shop`](plugins/search-everywhere/skills/seo-shop/SKILL.md) | Improve an online shop in search and AI shopping, covering product pages, category pages, filters, Merchant Center feeds and stock. |
 | [`seo-languages`](plugins/search-everywhere/skills/seo-languages/SKILL.md) | Set up a site for several languages or countries, covering hreflang, URL structure, translation and local keywords. |
 
@@ -125,15 +134,17 @@ Not sure where to begin? Ask for an SEO plan and `seo-start` picks the right ski
 
 ## The scripts
 
-Both need only Python 3.10 or later, with nothing to install.
+All four need only Python 3.10 or later, with nothing to install.
 
 ```bash
 cd plugins/search-everywhere/skills
 python3 seo-audit/scripts/site_audit.py https://example.com --max-pages 30
+python3 seo-audit/scripts/compare_audits.py november.json december.json
+python3 search-report/scripts/gsc_report.py this-month.zip --previous last-month.zip --brand "Your Brand"
 python3 geo-visibility-check/scripts/visibility.py log.csv --brand "Your Brand"
 ```
 
-`site_audit.py` requests public pages from the site you name, follows its robots.txt and waits between requests. `visibility.py` reads a CSV on your computer. Neither sends data anywhere else.
+`site_audit.py` requests public pages from the site you name, follows its robots.txt and waits between requests. The other three read files on your computer. None of them sends data anywhere else.
 
 ## Contribute
 

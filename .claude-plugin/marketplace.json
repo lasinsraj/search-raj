@@ -9,7 +9,7 @@
     {
       "name": "search-everywhere",
       "source": "./plugins/search-everywhere",
-      "description": "Get a website found in Google, quoted by ChatGPT, Claude, Gemini and Perplexity, shown in AI Overviews, and turned into customers. Audits, keyword plans, page writing, schema, local SEO, AI visibility checks, speed, conversion and reports.",
+      "description": "Get a website found in Google, quoted by ChatGPT, Claude, Gemini and Perplexity, shown in AI Overviews, and turned into customers. Audits, keyword plans, page writing, schema, local and travel SEO, AI visibility checks, speed, conversion and reports.",
       "category": "marketing",
       "keywords": [
         "seo",
@@ -19,7 +19,8 @@
         "sxo",
         "ai-search",
         "schema",
-        "local-seo"
+        "local-seo",
+        "travel"
       ]
     }
   ]

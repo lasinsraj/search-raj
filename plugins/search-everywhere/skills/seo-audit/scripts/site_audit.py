@@ -50,6 +50,17 @@ LOCAL = {"LocalBusiness", "Restaurant", "Hotel", "LodgingBusiness", "Store", "Tr
 SKIP_EXT = re.compile(r"\.(jpe?g|png|gif|webp|avif|svg|ico|pdf|zip|mp4|mp3|webm|css|js|json|xml|txt|woff2?|docx?|xlsx?)$", re.I)
 
 
+STOP = set("a an and at by do for from guide how in is it of on or the to vs what when where why with your".split())
+
+
+def topic(facts):
+    """Words that carry the subject of a page, taken from its main heading."""
+    return set(re.findall(r"\w+", (facts["h1"][0] if facts["h1"] else facts["title"]).lower())) - STOP
+
+
+PAGED = re.compile(r"([?&](page|paged|p)=\d+|/page/\d+/?$)", re.I)
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a, **k):
         return None
@@ -244,7 +255,7 @@ def analyse(url, res, robots):
                   + res["headers"].get("x-robots-tag", "")).split(",") if x.strip()}
     noindex = bool(directives & {"noindex", "none"})
     if noindex:
-        add("high", "SEO", "noindex", "Page is set to noindex, so it can't appear in search. Confirm that is intended.")
+        add("medium", "SEO", "noindex", "Page is set to noindex, so it can't appear in search. Confirm that is intended.")
     if "nosnippet" in directives or "max-snippet:0" in directives:
         add("high", "AIO", "nosnippet", "Snippets are blocked, which also keeps the text out of Google's AI answers.")
     if not p.title:
@@ -485,12 +496,21 @@ def main():
     for field, code, area in (("title", "title-duplicate", "SEO"), ("description", "desc-duplicate", "SXO")):
         groups = defaultdict(list)
         for u, f in pages.items():
-            if f[field] and not f["noindex"]:
+            if f[field] and not f["noindex"] and not PAGED.search(u):
                 groups[f[field]].append(u)
         for text, us in groups.items():
             if len(us) > 1:
                 for u in us:
                     issues[u].append(("medium", area, code, f"Same {field} as other pages.", f"{len(us)} pages share it"))
+    live = [(u, topic(f)) for u, f in pages.items() if not f["noindex"] and not PAGED.search(u)
+            and (not f["canonical"] or clean(urljoin(u, f["canonical"][0])).rstrip("/") == u.rstrip("/"))]
+    for i, (u, a_words) in enumerate(live):
+        for v, b_words in live[i + 1:]:
+            small, big = sorted((a_words, b_words), key=len)
+            if len(small) >= 4 and small <= big and len(small) / len(big) >= 0.55:
+                issues[u].append(("medium", "SEO", "same-topic", "Two pages seem to cover the same subject and may compete. Read both, then merge or separate them.", f"and {v}"))
+    if pages.get(home, {}).get("noindex"):
+        site_iss.append(("high", "SEO", "home-noindex", "The home page is set to noindex, so it can't appear in search.", ""))
     complete = not queue and not any(u not in seen for u in extra)
     if complete:  # only a finished crawl can prove a page has no links to it
         for u in pages:

@@ -11,6 +11,7 @@ Read `${CLAUDE_SKILL_DIR}/../seo-start/references/house-rules.md` first.
 
 1. **Start from the sale.** List services, problems solved, places, customer types and price questions from the site profile.
 2. **Use real data where it exists:** Search Console queries, Google Ads Keyword Planner, a connected SEO tool, on-site search, WhatsApp and email questions. Customer messages are often better than any tool.
+   With a Search Console export, run `python3 ${CLAUDE_SKILL_DIR}/../search-report/scripts/gsc_report.py export.zip --brand "brand name"`. The "Close to page one" table is the quickest win.
 3. **Look at live results** for the main terms: suggested searches, related questions, the kind of page that ranks.
 4. **Check competitors:** which pages do they have that this site lacks?
 5. **Cover how people really type.** Local buyers may use English, native script and romanised spelling for the same thing. Tourists use different words from locals. Long, chatty searches are growing, so include full questions.
@@ -19,7 +20,7 @@ Volume and difficulty need a source. Without one, leave the column as "not measu
 
 ## Decide intent from the results page
 
-Search the term and see what ranks. If Google shows lists, a single service page will struggle. If it shows a map, the job is seo-local. If it shows tools or videos, make that. If an AI answer covers it completely, expect fewer clicks and favour searches where the person still needs to act.
+Search the term and see what ranks. If Google shows lists, a single service page will struggle. If it shows a map, the job is seo-local. If it shows tools or videos, make that. If big marketplaces fill the page (Expedia, Amazon, Booking), aim for a narrower search they answer badly, and consider being listed on them too. If an AI answer covers it completely, expect fewer clicks and favour searches where the person still needs to act.
 
 ## Group and map
 

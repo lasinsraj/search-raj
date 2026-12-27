@@ -11,7 +11,7 @@ Read `${CLAUDE_SKILL_DIR}/references/house-rules.md` and `${CLAUDE_SKILL_DIR}/re
 
 | Area | Question it answers | Skills |
 |---|---|---|
-| **SEO** | Can search engines find, understand and rank the page? | seo-audit, seo-keywords, seo-on-page, seo-write, seo-refresh, seo-schema, seo-links, seo-local, seo-shop, seo-languages |
+| **SEO** | Can search engines find, understand and rank the page? | seo-audit, seo-keywords, seo-on-page, seo-write, seo-refresh, seo-schema, seo-links, seo-local, seo-travel, seo-shop, seo-languages |
 | **GEO** | Do ChatGPT, Claude, Gemini and Perplexity name and cite the business? | geo-visibility-check, geo-citable-content, geo-mentions, geo-entity |
 | **AEO** | Is the page the direct answer to a question? | aeo-questions, aeo-answers, aeo-video |
 | **AIO** | Can AI systems and agents read and use the site, and does it qualify for AI Overviews? | aio-access, aio-overviews, aio-agent-ready |
@@ -43,6 +43,7 @@ For a narrow ask, go straight to the one skill that fits. Don't run the full pro
 
 - **New site, under about 20 pages:** get indexed, build the few pages that sell, set up the business profile. Skip link campaigns and large blogs.
 - **Local business:** seo-local usually beats blogging.
+- **Tours, activities, hotels:** use seo-travel together with seo-local.
 - **Shop:** product data, category pages and seo-shop come first.
 - **Established site losing traffic:** start with traffic-drop, not new content.
 - **Small brand wanting ChatGPT visibility:** expect slow progress. Aim at narrow questions where few brands compete.

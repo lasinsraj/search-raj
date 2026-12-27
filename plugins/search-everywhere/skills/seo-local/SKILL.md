@@ -23,6 +23,6 @@ Google ranks local results on relevance, distance and prominence. Distance can't
 
 ## For tourism
 
-Visitors search before they travel, in their own language, on Maps, TripAdvisor, YouTube and AI chats. Keep prices, seasons, pickup points and safety details public, because these are what they and AI tools compare.
+Visitors search before they travel, in their own language, on Maps, TripAdvisor, YouTube and AI chats. Use seo-travel for the full method. Keep prices, seasons, pickup points and safety details public, because these are what they and AI tools compare.
 
 Deliver a profile checklist with exact text to paste, the mismatch list, a review request message in the customer's language, and page changes. Track calls, direction requests, messages and bookings, not only position.

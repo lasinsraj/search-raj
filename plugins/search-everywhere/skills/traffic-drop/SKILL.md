@@ -11,6 +11,7 @@ Find the cause before changing anything. Panic edits make it worse and hide the 
 
 1. **Is it real?** Check that Analytics still works (tag removed, consent change). If Search Console clicks are steady, the tracking is at fault.
 2. **When and what?** Note the exact start day, sudden or gradual. Compare equal periods. Split by page, query, country, device, search type, brand and non-brand.
+   With two Search Console exports, run `python3 ${CLAUDE_SKILL_DIR}/../search-report/scripts/gsc_report.py after.zip --previous before.zip --brand "brand name"`.
 3. **Read the pattern:**
 
 | Pattern | Likely cause | Check |

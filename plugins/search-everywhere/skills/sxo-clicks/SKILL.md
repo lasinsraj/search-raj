@@ -8,6 +8,7 @@ description: Write search titles and descriptions that earn more clicks and matc
 Read `${CLAUDE_SKILL_DIR}/../seo-start/references/house-rules.md` first.
 
 1. **Find the pages.** In Search Console, look for queries with many impressions, a position of about 1 to 10, and fewer clicks than your other pages at a similar position. Don't compare with a CTR table from the web, because ads, maps and AI answers change it for each search. No data? Start with the pages that sell.
+   With a Search Console export, run `python3 ${CLAUDE_SKILL_DIR}/../search-report/scripts/gsc_report.py export.zip --brand "brand name"` and use the "Seen but not clicked" table.
 2. **Look at the live results.** What does everyone promise? What does a searcher fear or need to know?
 3. **Write the title:**
    - The subject first, in the searcher's words.

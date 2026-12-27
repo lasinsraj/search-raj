@@ -25,7 +25,18 @@ The checker finds patterns, not causes. Before reporting:
 2. **Look for one cause behind many lines.** Forty pages with the same title is usually one template.
 3. **Check indexing.** Search Console's Pages report is the authority. A `site:` search is only a hint. Pages missing from Google with nothing technically wrong usually have a quality or duplication problem.
 4. **Check what the tool can't see:** text that needs JavaScript, content differences on mobile, filter URLs that multiply, several pages aimed at the same search, a firewall blocking bots.
-5. **Compare with the sites that rank** for the main search. What do they offer that this one doesn't?
+5. **Read pairs marked "same subject".** The checker compares main headings only. Merge pages that answer the same search, and leave pages with different purposes alone.
+6. **Compare with the sites that rank** for the main search. What do they offer that this one doesn't?
+
+## Before and after
+
+Keep each `seo-audit.json` with its date in the name. On the next check, run the same page limit and compare:
+
+```bash
+python3 ${CLAUDE_SKILL_DIR}/scripts/compare_audits.py audit-2026-11.json audit-2026-12.json
+```
+
+It lists what was fixed, what is new, and what is unknown because the page wasn't checked this time. Tell the owner about new high problems first.
 
 ## Order of fixes
 

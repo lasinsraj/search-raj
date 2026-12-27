@@ -13,7 +13,7 @@ import site_audit  # noqa: E402
 class Skills(unittest.TestCase):
     def test_every_skill_is_well_formed(self):
         names = {p.name for p in SKILLS.iterdir() if p.is_dir()}
-        self.assertEqual(len(names), 29)
+        self.assertEqual(len(names), 30)
         for n in names:
             with self.subTest(n):
                 text = (SKILLS / n / "SKILL.md").read_text(encoding="utf-8")
@@ -74,6 +74,40 @@ class Crawl(unittest.TestCase):
         self.assertEqual(data["pages_checked"], 4)
         self.assertEqual(len(data["skipped_by_robots"]), 1)
         self.assertEqual({p["title"] for p in data["pages"]}, {"Home", "Same"})
+
+
+class Reports(unittest.TestCase):
+    def run_script(self, path, *args):
+        return subprocess.run([sys.executable, str(SKILLS / path), *map(str, args)], capture_output=True, text=True, check=True).stdout
+
+    def test_compare_separates_fixed_from_not_checked(self):
+        def audit(pages, probs):
+            return json.dumps({"site": "https://e.com", "date": "d", "pages_checked": len(pages), "pages": [{"url": u} for u in pages],
+                               "issues": [{"code": c, "severity": "high", "message": c, "where": [{"url": u, "detail": ""}]} for c, u in probs]})
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = Path(tmp, "a.json"), Path(tmp, "b.json")
+            a.write_text(audit("abc", [("x", "a"), ("x", "b"), ("y", "c")]))
+            b.write_text(audit("abd", [("x", "b"), ("z", "a"), ("z", "d")]))
+            out = self.run_script("seo-audit/scripts/compare_audits.py", a, b)
+        for line in ("| Fixed | 1 |", "checked before | 1 |", "| Still there | 1 |", "first time | 1 |", "unknown | 1 |"):
+            self.assertIn(line, out)
+
+    def test_search_console_export(self):
+        head = "Top queries,Clicks,Impressions,CTR,Position\n"
+        rows = "".join(f"q{i},100,1000,10%,3.{i}\n" for i in range(6))
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = Path(tmp, "a.csv"), Path(tmp, "b.csv")
+            a.write_text(head + rows + '"bad, title",2,"2,000",0.1%,3.2\nnear,3,900,0.3%,11.0\n')
+            b.write_text(head + rows + '"bad, title",9,"2,000",0.5%,3.2\n')
+            out = self.run_script("search-report/scripts/gsc_report.py", a, "--previous", b)
+        self.assertIn("| bad, title | 2,000 | 2 | 3.2 | 0.1% | 10.0% |", out)
+        self.assertIn("| near | 900 | 3 | 11.0 |", out)
+        self.assertIn("| bad, title | -7 |", out)
+
+    def test_paged_lists_are_not_duplicates(self):
+        for u in ("https://e.com/blog?page=2", "https://e.com/blog/page/3/"):
+            self.assertTrue(site_audit.PAGED.search(u))
+        self.assertFalse(site_audit.PAGED.search("https://e.com/landing-page"))
 
 
 class Visibility(unittest.TestCase):

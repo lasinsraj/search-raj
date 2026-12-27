@@ -32,5 +32,10 @@ Search changes monthly. If today is more than about three months past this date,
 - **Study, one author, two brands:** Being listed on pages an engine already cites worked best. About half the sources stopped being cited within 30 days. [Search Engine Land](https://searchengineland.com/geo-experiments-challenge-conventional-ai-visibility-advice-488342)
 - **Study:** 97% of llms.txt files on 137,000 sites got no requests in May 2026. [Ahrefs](https://ahrefs.com/blog/llmstxt-study/)
 
+## Travel
+- **Official:** In Google's Things to do operator module, tours appear on the operator's own Business Profile. Product data comes through partner feeds. [Google](https://developers.google.com/actions-center/verticals/things-to-do/guides/partner-integration/overview)
+- **Official:** Hotel free booking links cost nothing per click, and bids don't affect their order. Hotels can join through a reservation system provider or the starter guide. [Google](https://support.google.com/hotelprices/answer/10472393)
+- **Report:** Viator's 2026 supplier agreement lets Viator and its partners set the final retail price. [Skift](https://skift.com/2026/08/21/viators-updated-operator-agreement-formalizes-a-power-shift-in-experiences-pricing-scoop/)
+
 ## AI agents that use websites
 - **Official:** Use real buttons and links, label form fields, keep layouts stable, avoid invisible overlays, and confirm sensitive actions. WebMCP is still a proposal. [web.dev](https://web.dev/articles/ai-agent-site-ux)
