@@ -7,8 +7,9 @@
 
 Writes <out>.md and <out>.json. Reads raw HTML and never runs JavaScript.
 """
-import argparse, gzip, json, re, sys, time
+import argparse, gzip, html, json, re, sys, time
 import urllib.error, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from collections import defaultdict, deque
 from html.parser import HTMLParser
 from urllib.parse import quote, urldefrag, urljoin, urlsplit, urlunsplit
@@ -243,7 +244,7 @@ def ld_nodes(obj):
 
 def analyse(url, res, robots):
     """Return (facts, issues). An issue is (severity, area, code, message, detail)."""
-    p, iss = Page(), []
+    p, iss, hidden = Page(), [], 0
     p.feed(res["body"])
     p.close()
 
@@ -255,7 +256,7 @@ def analyse(url, res, robots):
                   + res["headers"].get("x-robots-tag", "")).split(",") if x.strip()}
     noindex = bool(directives & {"noindex", "none"})
     if noindex:
-        add("medium", "SEO", "noindex", "Page is set to noindex, so it can't appear in search. Confirm that is intended.")
+        add("low", "SEO", "noindex", "Page is set to noindex, so it can't appear in search. Often deliberate for tag, account and thank-you pages.")
     if "nosnippet" in directives or "max-snippet:0" in directives:
         add("high", "AIO", "nosnippet", "Snippets are blocked, which also keeps the text out of Google's AI answers.")
     if not p.title:
@@ -285,7 +286,8 @@ def analyse(url, res, robots):
     noalt = [i.get("src", "")[:90] for i in p.imgs if "alt" not in i]
     if noalt:
         add("medium", "SEO", "alt-missing", "Images have no alt attribute.", f"{len(noalt)} of {len(p.imgs)}")
-    nosize = [i for i in p.imgs if not (i.get("width") and i.get("height")) and "aspect-ratio" not in i.get("style", "")]
+    nosize = [i for i in p.imgs if not (i.get("width") and i.get("height")) and "aspect-ratio" not in i.get("style", "")
+              and not re.search(r"\babsolute\b|\bfixed\b", i.get("class", "") + " " + i.get("style", ""))]
     if nosize:
         add("low", "SXO", "img-size", "Images have no width and height in the HTML. Unless CSS reserves the space, the page can jump.", f"{len(nosize)} of {len(p.imgs)}")
     if "og:title" not in p.meta or "og:image" not in p.meta:
@@ -302,7 +304,10 @@ def analyse(url, res, robots):
     if urlsplit(url).scheme == "https" and re.search(r'<(?:img|script|iframe)[^>]+src=["\']http://', res["body"], re.I):
         add("medium", "SEO", "mixed-content", "The page loads files over insecure http.")
 
-    types = set()
+    if any(re.fullmatch(r"0\s?[%+]", t.strip()) for t in p.text):
+        add("low", "AIO", "zero-counter", "A number reads 0 in the raw HTML. If it is an animated counter, crawlers see 0 and not the real figure.")
+    types, prices = set(), set()
+    seen_text = " ".join(re.findall(r"\w+", " ".join(p.text).lower()))
     for block in p.ld:
         try:
             nodes = list(ld_nodes(json.loads(block)))
@@ -310,6 +315,11 @@ def analyse(url, res, robots):
             add("high", "SEO", "schema-broken", "Structured data is not valid JSON, so it is ignored.", str(e)[:120])
             continue
         for n in nodes:
+            for f in ("price", "lowPrice", "highPrice"):
+                try:
+                    prices.add(float(str(n.get(f, "")).replace(",", "")))
+                except ValueError:
+                    pass
             ts = n["@type"] if isinstance(n["@type"], list) else [n["@type"]]
             for t in map(str, ts):
                 types.add(t)
@@ -321,8 +331,20 @@ def analyse(url, res, robots):
                         need = []
                 if t == "Product" and len(n) > 3 and not any(n.get(f) for f in ("offers", "review", "aggregateRating")):
                     need = ["offers, review or aggregateRating"]
+                if t in ("Article", "BlogPosting", "NewsArticle") and "headline" in n and not n.get("author"):
+                    add("low", "GEO", "author-missing", f"{t} structured data names no author.")
+                if t == "Question" and isinstance(n.get("acceptedAnswer"), dict):
+                    ans = re.findall(r"\w+", re.sub(r"<[^>]+>", " ", html.unescape(str(n["acceptedAnswer"].get("text", "")))).lower())
+                    if len(ans) >= 4 and " ".join(ans[:6]) not in seen_text:
+                        hidden += 1
                 if need:
                     add("medium", "SEO", "schema-fields", f"{t} structured data is missing fields Google needs.", ", ".join(need))
+    if hidden:
+        add("medium", "AEO", "faq-hidden", "Answers are in the FAQ structured data but not in the page's HTML. Show them on the page.", f"{hidden} answers")
+    said = {float(x.replace(",", "")) for x in re.findall(r"(?:US\$|\$|€|£|\bUSD|\bEUR|\bGBP|\bLKR|\bRs\.?)\s?(\d[\d,]*(?:\.\d+)?)", desc)}
+    if said and prices and not said & prices:
+        add("medium", "SXO", "price-mismatch", "The price in the meta description is not in the structured data. Check which one is right.",
+            f"description {sorted(said)}, structured data {sorted(prices)[:6]}")
     qs = [t for n, t in p.heads if n in (2, 3) and t.endswith("?")]
     facts = {"url": url, "status": res["status"], "title": p.title, "description": desc, "h1": h1,
              "words_raw_html": words, "lang": p.lang, "canonical": p.canon[:1], "noindex": noindex,
@@ -376,7 +398,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("site", nargs="?")
     ap.add_argument("--max-pages", type=int, default=30)
-    ap.add_argument("--delay", type=float, default=0.5, help="seconds between requests")
+    ap.add_argument("--delay", type=float, default=0.5, help="seconds between groups of three requests")
     ap.add_argument("--out", default="seo-audit")
     ap.add_argument("--robots-only", action="store_true")
     ap.add_argument("--html", help="check one saved HTML file instead of crawling")
@@ -438,25 +460,43 @@ def main():
     if probe["status"] == 200:
         site_iss.append(("medium", "SEO", "soft-404", "A made-up address returns 200 instead of 404, so dead pages look alive.", ""))
 
-    # Follow links first, then use the sitemap to fill the quota.
+    # Sitemap addresses first, because the owner says those matter. Then pages found through links.
     queue, extra, seen = deque([home]), deque(sm_urls), {home}
     pages, issues, inlinks, failed, skipped = {}, {}, defaultdict(set), {}, []
-    cache = {home: first}
-    while (queue or extra) and len(pages) + len(failed) < a.max_pages:
-        if queue:
-            u = queue.popleft()
-        else:
-            u = extra.popleft()
-            if u in seen or bare(urlsplit(u).hostname) != host or SKIP_EXT.search(urlsplit(u).path):
+    cache, taken = {home: first}, set()
+    pool = ThreadPoolExecutor(3)
+
+    def next_url():
+        while queue or extra:
+            if home in cache or not extra:
+                u = queue.popleft()
+            else:
+                u = extra.popleft()
+                if u in taken or bare(urlsplit(u).hostname) != host or SKIP_EXT.search(urlsplit(u).path):
+                    continue
+                seen.add(u)
+            if u in taken:
                 continue
-            seen.add(u)
-        if not robots.allowed(UA.split("/")[0], u):
+            taken.add(u)
+            if robots.allowed(UA.split("/")[0], u):
+                return u
             skipped.append(u)
-            continue
-        r = cache.pop(u, None)
-        if r is None:
+        return None
+
+    def results():
+        """Yield (url, response) and fetch at most three pages at once."""
+        yield next_url(), cache.pop(home)
+        while True:
+            room = a.max_pages - len(pages) - len(failed)
+            batch = [u for u in (next_url() for _ in range(min(3, room))) if u] if room > 0 else []
+            if not batch:
+                return
             time.sleep(a.delay)
-            r = fetch(u)
+            yield from zip(batch, pool.map(fetch, batch))
+
+    for u, r in results():
+        if u is None:
+            break
         if r["status"] >= 400 or r["status"] == 0:
             failed[u] = r["status"] or r.get("error", "failed")
             continue
@@ -502,6 +542,21 @@ def main():
             if len(us) > 1:
                 for u in us:
                     issues[u].append(("medium", area, code, f"Same {field} as other pages.", f"{len(us)} pages share it"))
+    pool.shutdown()
+    use = defaultdict(set)
+    for u, f in pages.items():
+        for n, t in f["headings"]:
+            if n == 2 and t:
+                use[t].add(u)
+    sets = defaultdict(list)
+    for u, f in pages.items():  # ignore headings that sit in the shared header or footer
+        own = tuple(t for n, t in f["headings"] if n == 2 and t and len(use[t]) < 0.6 * len(pages))
+        if len(own) >= 3:
+            sets[own].append(u)
+    for own, us in sets.items():
+        if len(us) >= 4:
+            for u in us:
+                issues[u].append(("low", "GEO", "same-outline", "Several pages use exactly the same set of section headings, which can read as mass-produced.", f"{len(us)} pages: {'; '.join(own[:3])}"))
     live = [(u, topic(f)) for u, f in pages.items() if not f["noindex"] and not PAGED.search(u)
             and (not f["canonical"] or clean(urljoin(u, f["canonical"][0])).rstrip("/") == u.rstrip("/"))]
     for i, (u, a_words) in enumerate(live):
@@ -518,14 +573,15 @@ def main():
                 issues[u].append(("medium", "SEO", "orphan", "No crawled page links to this page.", ""))
     for u in sm_urls:
         if u in pages and pages[u]["noindex"]:
-            issues[u].append(("medium", "SEO", "sitemap-noindex", "The sitemap lists a page that is set to noindex.", ""))
+            issues[u].append(("high", "SEO", "sitemap-noindex", "The sitemap asks Google to index this page, but the page says noindex.", ""))
 
     order = {"high": 0, "medium": 1, "low": 2}
     grouped = {}
     for u, lst in [(root, site_iss)] + list(issues.items()):
         for sev, area, code, msg, det in lst:
             g = grouped.setdefault((order[sev], area, code, msg), {"severity": sev, "area": area, "code": code, "message": msg, "where": []})
-            g["where"].append({"url": u, "detail": det})
+            if {"url": u, "detail": det} not in g["where"]:
+                g["where"].append({"url": u, "detail": det})
     found = [grouped[k] for k in sorted(grouped, key=lambda k: (k[0], -len(grouped[k]["where"]), k[1:]))]
     data = {"site": root, "date": time.strftime("%Y-%m-%d"), "pages_checked": len(pages), "crawl_complete": complete,
             "sitemap_urls": len(sm_urls), "sitemaps": sm_read, "skipped_by_robots": skipped,

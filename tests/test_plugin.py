@@ -39,6 +39,34 @@ class Robots(unittest.TestCase):
         self.assertTrue(r.allowed("Bingbot", u + "/p/x"))
 
 
+class PageChecks(unittest.TestCase):
+    def codes(self, body, desc=""):
+        res = {"status": 200, "url": "https://e.com/", "headers": {}, "secs": 0,
+               "body": f'<html lang="en"><head><title>T</title><meta name="description" content="{desc}"></head><body>{body}</body></html>'}
+        return {i[2] for i in site_audit.analyse("https://e.com/", res, site_audit.Robots(""))[1]}
+
+    def test_faq_answer_must_be_on_the_page(self):
+        ld = ('<script type="application/ld+json">{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Q",'
+              '"acceptedAnswer":{"@type":"Answer","text":"<p>We don&#39;t charge for young children.</p>"}}]}</script>')
+        self.assertIn("faq-hidden", self.codes(ld))
+        self.assertNotIn("faq-hidden", self.codes(ld + "<p>We don&#39;t charge for <b>young</b> children.</p>"))
+
+    def test_price_mismatch(self):
+        ld = '<script type="application/ld+json">{"@type":"Offer","price":"45.00"}</script>'
+        self.assertIn("price-mismatch", self.codes(ld, "Tours from $60"))
+        self.assertNotIn("price-mismatch", self.codes(ld, "Tours from $45"))
+        self.assertNotIn("price-mismatch", self.codes("", "Tours from $60"))
+
+    def test_small_checks(self):
+        self.assertIn("zero-counter", self.codes("<b>0%</b>"))
+        self.assertNotIn("zero-counter", self.codes("<b>10%</b>"))
+        self.assertIn("img-size", self.codes("<img alt='' src=a>"))
+        self.assertNotIn("img-size", self.codes("<img alt='' src=a class='absolute inset-0'>"))
+        art = '<script type="application/ld+json">{"@type":"BlogPosting","headline":"h"%s}</script>'
+        self.assertIn("author-missing", self.codes(art % ""))
+        self.assertNotIn("author-missing", self.codes(art % ',"author":{"name":"A"}'))
+
+
 class Crawl(unittest.TestCase):
     def test_finds_planted_problems(self):
         with tempfile.TemporaryDirectory() as tmp:

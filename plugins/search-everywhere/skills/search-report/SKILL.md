@@ -7,6 +7,8 @@ description: Write a clear search performance report from Search Console, Analyt
 
 Read `house-rules.md` and `search-facts.md` in `${CLAUDE_SKILL_DIR}/../seo-start/references/` first.
 
+No data yet, or the first look at a site? Use the seo-audit report format instead, and list the access needed for next time.
+
 1. **Get the data:** exports, a connected tool or screenshots. Useful files: Search Console performance (queries, pages, countries, devices, dates) and generative AI report, Bing AI Performance, Analytics key events, Business Profile actions, the AI visibility log.
 2. **Check it.** Same date ranges and lengths, whole weeks, correct property. The last two or three days in Search Console may be incomplete. Query exports leave out rare queries, so their total is lower than the page total. Calculate with a script, not in your head:
 

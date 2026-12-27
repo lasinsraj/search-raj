@@ -2,6 +2,16 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 1.2.0 - 2026-12-27
+
+Changes from the first full report on a live site with 192 pages.
+
+- The site checker reads sitemap pages first and fetches three at a time, so large sites finish sooner.
+- New checks: FAQ answers missing from the page, price in the description that differs from the schema, articles with no author, counters that read 0, identical heading sets.
+- Fixed: noindex is high only on the home page or a page listed in the sitemap.
+- Fixed: images positioned to fill a box are no longer reported for missing size.
+- Clearer steps in `seo-audit`, `search-report` and `sxo-speed`.
+
 ## 1.1.0 - 2026-12-27
 
 - New skill `seo-travel` for tours, activities, hotels and homestays.

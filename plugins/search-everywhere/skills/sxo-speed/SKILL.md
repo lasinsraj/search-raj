@@ -7,7 +7,7 @@ description: Make a website load and respond faster and pass Core Web Vitals. Us
 
 Read `house-rules.md` and `search-facts.md` in `${CLAUDE_SKILL_DIR}/../seo-start/references/` first.
 
-1. **Get real numbers.** PageSpeed Insights (pagespeed.web.dev) shows field data from real visitors at the top and a lab test below. Field data is what counts for Core Web Vitals. A small site may have none, and then the lab test on mobile is the best guide. Ask for the link or a screenshot if you can't open it. Never estimate a score from the HTML.
+1. **Get real numbers.** PageSpeed Insights (pagespeed.web.dev) shows field data from real visitors at the top and a lab test below. Field data is what counts for Core Web Vitals. A small site may have none, and then the lab test on mobile is the best guide. To open it with a browser or scraping tool, load `https://pagespeed.web.dev/analysis?url=PAGE` and wait about 50 seconds for the result. The PageSpeed API often refuses requests without a key (error 429). If neither works, ask for the link or a screenshot. Never estimate a score from the HTML.
 2. **Test the page types that matter:** home, main service or product, article. One template fix repairs many pages.
 3. **Work on the failing metric:**
 
@@ -21,6 +21,8 @@ Read `house-rules.md` and `search-facts.md` in `${CLAUDE_SKILL_DIR}/../seo-start
 
 **WordPress:** use one cache plugin, not three. Check the theme or page builder, unused plugins, and image sizes. Update PHP on a staging copy first.
 **Builders such as Wix, Shopify or Lovable:** you can't change the server, so focus on images, apps, fonts and scripts.
+
+**Don't fix what isn't broken.** If CLS is already good, missing image sizes are not worth the work.
 
 **Mobile data matters.** Many customers use mid-range phones on 4G. Look at total page weight, not only the score.
 
