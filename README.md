@@ -125,7 +125,7 @@ Not sure where to begin? Ask for an SEO plan and `seo-start` picks the right ski
 
 ## The scripts
 
-Both need only Python 3.9 or later, with nothing to install.
+Both need only Python 3.10 or later, with nothing to install.
 
 ```bash
 cd plugins/search-everywhere/skills
