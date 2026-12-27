@@ -1,0 +1,14 @@
+name: Bug
+description: A skill or script did the wrong thing
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What did you ask, and what happened? }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What did you expect? }
+  - type: input
+    id: app
+    attributes: { label: Claude app or Claude Code version }

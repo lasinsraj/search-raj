@@ -1,0 +1,16 @@
+name: Release
+on:
+  push: { tags: ["v*"] }
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tag matches the plugin version
+        run: test "v$(jq -r .version plugins/search-everywhere/.claude-plugin/plugin.json)" = "$GITHUB_REF_NAME"
+      - run: python3 -m unittest discover tests
+      - run: cd plugins && zip -r ../search-everywhere.zip search-everywhere -x '*__pycache__*'
+      - run: gh release create "$GITHUB_REF_NAME" search-everywhere.zip --title "$GITHUB_REF_NAME" --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }

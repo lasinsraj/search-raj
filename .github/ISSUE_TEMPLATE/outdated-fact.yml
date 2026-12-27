@@ -1,0 +1,16 @@
+name: Outdated search fact
+description: A rule, date or feature in the plugin is no longer correct
+labels: [facts]
+body:
+  - type: input
+    id: where
+    attributes: { label: Skill or file }
+    validations: { required: true }
+  - type: textarea
+    id: now
+    attributes: { label: What is correct now? }
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes: { label: Source link }
+    validations: { required: true }

@@ -1,0 +1,23 @@
+{
+  "name": "search-everywhere",
+  "displayName": "Search Everywhere (SEO, GEO, AEO, AIO, SXO)",
+  "version": "1.0.0",
+  "description": "Get a website found in Google, quoted by ChatGPT, Claude, Gemini and Perplexity, shown in AI Overviews, and turned into customers. Audits, keyword plans, page writing, schema, local SEO, AI visibility checks, speed, conversion and reports.",
+  "author": {
+    "name": "lasinsraj",
+    "url": "https://github.com/lasinsraj"
+  },
+  "license": "MIT",
+  "keywords": [
+    "seo",
+    "geo",
+    "aeo",
+    "aio",
+    "sxo",
+    "ai-search",
+    "schema",
+    "local-seo"
+  ],
+  "homepage": "https://github.com/lasinsraj/search-raj",
+  "repository": "https://github.com/lasinsraj/search-raj"
+}
